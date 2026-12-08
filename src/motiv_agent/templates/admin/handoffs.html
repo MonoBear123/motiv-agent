@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block title %}Эскалации — Мотив AI Ops{% endblock %}
+{% block content %}
+<h1>Очередь эскалаций (Handoff)</h1>
+
+<div class="card">
+  <form class="filter-bar" hx-get="/admin/handoffs/rows" hx-target="#handoffs-tbody" hx-swap="innerHTML">
+    <div class="field">
+      <label>Статус</label>
+      <select name="status">
+        <option value="">Все</option>
+        <option value="OPEN">OPEN</option>
+        <option value="IN_PROGRESS">IN_PROGRESS</option>
+        <option value="RESOLVED">RESOLVED</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Приоритет</label>
+      <select name="priority">
+        <option value="">Все</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Причина</label>
+      <input name="reason" placeholder="PAYMENT_..." />
+    </div>
+    <button type="submit">Фильтр</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Тикет / Диалог</th>
+        <th>Абонент / Причина / Чек</th>
+        <th>Цель обращения</th>
+        <th>Статус</th>
+        <th>Пометить чанк БЗ</th>
+      </tr>
+    </thead>
+    <tbody id="handoffs-tbody">
+      {% include "admin/_handoffs_rows.html" %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

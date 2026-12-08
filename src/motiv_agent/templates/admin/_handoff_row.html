@@ -1,0 +1,49 @@
+<tr id="handoff-row-{{ t.ticket_id }}">
+  <td>
+    <strong><code>{{ t.ticket_id }}</code></strong><br />
+    <a href="/admin/dialogs/{{ t.thread_id }}"><code>{{ t.thread_id }}</code></a>
+    <div class="muted">{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    {% if flash %}
+    <div class="badge badge-ok">{{ flash }}</div>
+    {% endif %}
+  </td>
+  <td>
+    <div><code>{{ t.masked_msisdn or '—' }}</code></div>
+    <span class="badge {% if t.priority == 'HIGH' %}badge-err{% elif t.priority == 'LOW' %}badge-info{% else %}badge-warn{% endif %}">{{ t.priority }}</span>
+    <span class="badge badge-info">{{ t.reason }}</span>
+    {% if t.has_receipt %}
+      <span class="badge badge-warn">Чек: {{ t.receipt_status or 'RECEIPT' }}</span>
+    {% endif %}
+    {% if t.flagged_chunk_ids %}
+      <div class="muted">Флаги БЗ: {{ t.flagged_chunk_ids | join(', ') }}</div>
+    {% endif %}
+  </td>
+  <td>{{ t.user_goal }}</td>
+  <td>
+    <form hx-patch="/admin/handoffs/{{ t.ticket_id }}/status"
+          hx-target="#handoff-row-{{ t.ticket_id }}"
+          hx-swap="outerHTML"
+          class="row-actions">
+      <select name="status">
+        <option value="OPEN" {% if t.status == 'OPEN' %}selected{% endif %}>OPEN</option>
+        <option value="IN_PROGRESS" {% if t.status == 'IN_PROGRESS' %}selected{% endif %}>IN_PROGRESS</option>
+        <option value="RESOLVED" {% if t.status == 'RESOLVED' %}selected{% endif %}>RESOLVED</option>
+      </select>
+      <button type="submit" class="secondary">Обновить</button>
+    </form>
+  </td>
+  <td>
+    <form hx-post="/admin/handoffs/{{ t.ticket_id }}/flag-chunk"
+          hx-target="#handoff-row-{{ t.ticket_id }}"
+          hx-swap="outerHTML"
+          class="row-actions">
+      <select name="parent_chunk_id">
+        {% for cid in chunk_ids %}
+        <option value="{{ cid }}">{{ cid }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="comment" placeholder="Причина устаревания" value="Требуется проверка по тикету" required style="width:160px;" />
+      <button type="submit" class="secondary">Пометить чанк устаревшим</button>
+    </form>
+  </td>
+</tr>

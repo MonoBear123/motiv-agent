@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments & caches
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Runtime data & local databases
+data/motiv_agent.db*
+data/qdrant_db/
+data/kb_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local export bundles
+motiv_test.zip
+motiv_test_part*.md
+
+# OS & editors
+.DS_Store
+.idea/
+.vscode/

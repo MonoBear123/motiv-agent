@@ -1,0 +1,38 @@
+<tr id="catalog-row-{{ rec.record_id }}">
+  <td>
+    <code>{{ rec.record_id }}</code><br />
+    <span class="badge badge-info">{{ rec.entity_type }}</span>
+    {% if flash %}
+    <div class="badge badge-ok" style="margin-top:4px;">{{ flash }}</div>
+    {% endif %}
+  </td>
+  <td>
+    <strong>{{ rec.name }}</strong>
+    {% if rec.region %}<div class="muted">Регион: {{ rec.region }}</div>{% endif %}
+    {% if rec.roaming_country %}<div class="muted">Страна: {{ rec.roaming_country }}</div>{% endif %}
+    {% if rec.ussd_code %}<div class="muted">USSD: <code>{{ rec.ussd_code }}</code></div>{% endif %}
+  </td>
+  <td>
+    <form id="cat-form-{{ rec.record_id }}"
+          hx-patch="/admin/catalog/{{ rec.record_id }}"
+          hx-target="#catalog-row-{{ rec.record_id }}"
+          hx-swap="outerHTML"
+          class="row-actions">
+      <input type="number" step="0.01" name="price_rub" value="{{ rec.price_rub if rec.price_rub is not none else '' }}" style="width:90px;" title="Цена (₽)" />
+      <span class="muted">₽ {{ rec.billing_period or '' }}</span>
+    </form>
+  </td>
+  <td>
+    <div class="row-actions">
+      <input form="cat-form-{{ rec.record_id }}" type="date" name="effective_date" value="{{ rec.effective_date.isoformat() }}" />
+      <select form="cat-form-{{ rec.record_id }}" name="is_active">
+        <option value="true" {% if rec.is_active %}selected{% endif %}>Активен</option>
+        <option value="false" {% if not rec.is_active %}selected{% endif %}>Архив</option>
+      </select>
+    </div>
+    <input form="cat-form-{{ rec.record_id }}" type="text" name="footnotes" value="{{ rec.footnotes | join(' | ') }}" style="width:100%; margin-top:4px;" placeholder="Сноски через |" />
+  </td>
+  <td>
+    <button form="cat-form-{{ rec.record_id }}" type="submit">Сохранить</button>
+  </td>
+</tr>

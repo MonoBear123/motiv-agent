@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motiv-agent"
+version = "0.1.0"
+description = "Prototype AI support agent for mobile operator Motiv (ENIGMA HACK)"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.3",
+    "langgraph-checkpoint-sqlite>=2.0",
+    "aiosqlite>=0.20",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "httpx>=0.28",
+    "openai>=1.55",
+    "rank-bm25>=0.2.2",
+    "numpy>=1.26",
+    "qdrant-client>=1.12",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.34",
+]
+
+[project.optional-dependencies]
+docs = ["pymupdf4llm>=0.0.17"]
+local-embeddings = ["sentence-transformers>=3.0"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/motiv_agent"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "live_llm: tests requiring live external LLM API credentials",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["motiv_agent"]
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "sentence_transformers",
+    "sentence_transformers.*",
+    "torch",
+    "torch.*",
+    "rank_bm25",
+    "rank_bm25.*",
+]
+ignore_missing_imports = true

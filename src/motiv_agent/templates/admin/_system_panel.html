@@ -1,0 +1,73 @@
+{% if flash %}
+<div class="alert alert-ok">{{ flash }}</div>
+{% endif %}
+
+<div class="grid">
+  <div class="card">
+    <div class="muted">Режим поиска</div>
+    <div style="font-size:18px; font-weight:700; margin:4px 0;">
+      <span class="badge {% if status.retrieval_mode == 'hybrid' %}badge-ok{% else %}badge-warn{% endif %}">{{ status.retrieval_mode }}</span>
+    </div>
+    <form hx-post="/admin/system/embeddings/warmup" hx-target="#system-panel" hx-swap="innerHTML" style="margin-top:8px;">
+      <button type="submit">Прогреть эмбеддинги</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="muted">Qdrant ({{ status.qdrant_mode }})</div>
+    <div style="font-size:16px; font-weight:700; margin:4px 0;">
+      {% if status.qdrant_healthy %}
+      <span class="badge badge-ok">Healthy</span>
+      {% else %}
+      <span class="badge badge-err">Unavailable</span>
+      {% endif %}
+    </div>
+    <div class="muted">Алиас: <code>{{ status.active_alias or '—' }}</code></div>
+    <div class="muted">Коллекция: <code>{{ status.active_collection or '—' }}</code></div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Модели</div>
+    <div><strong>Embeddings:</strong> {{ status.embedding_provider }} / <code>{{ status.embedding_model }}</code></div>
+    <div><strong>LLM Router:</strong> <code>{{ status.llm_model }}</code></div>
+    <div class="muted">Последний синк: {{ status.last_sync_at.strftime('%Y-%m-%d %H:%M:%S') if status.last_sync_at else '—' }}</div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Счётчики внешних ошибок</div>
+    {% for k, v in status.external_error_counts.items() %}
+    <div><code>{{ k }}</code>: <strong>{{ v }}</strong></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Последние 50 записей журнала аудита (admin_audit_log)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Время</th>
+        <th>Актор</th>
+        <th>Действие</th>
+        <th>Объект</th>
+        <th>Before / After</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in audit_entries %}
+      <tr>
+        <td class="muted">{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{{ entry.actor }}</td>
+        <td><span class="badge badge-info">{{ entry.action }}</span></td>
+        <td><code>{{ entry.target_type }}:{{ entry.target_id }}</code></td>
+        <td>
+          <pre style="margin:0; max-width:520px;">before: {{ entry.before_json | tojson }}
+after: {{ entry.after_json | tojson }}</pre>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">Записей аудита пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

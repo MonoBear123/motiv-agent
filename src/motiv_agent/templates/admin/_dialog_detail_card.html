@@ -1,0 +1,58 @@
+<div class="card">
+  <h2>Диалог <code>{{ detail.thread_id }}</code></h2>
+  <p>
+    <strong>Абонент:</strong> <code>{{ detail.masked_msisdn or '—' }}</code> |
+    <strong>Фаза:</strong> <span class="badge badge-info">{{ detail.dialog_phase or '—' }}</span> |
+    <strong>Ожидаемый слот:</strong> <code>{{ detail.pending_question or '—' }}</code>
+  </p>
+
+  <h3>Сообщения</h3>
+  <div>
+    {% for msg in detail.messages %}
+    <div style="padding: 8px; border-left: 3px solid var(--border); margin-bottom: 6px; background: #f8fafc;">
+      <strong>{{ msg.role }}:</strong> {{ msg.content }}
+    </div>
+    {% else %}
+    <div class="muted">Сообщений нет.</div>
+    {% endfor %}
+  </div>
+
+  <h3>Слоты</h3>
+  <pre>{{ detail.known_slots | tojson(indent=2) }}</pre>
+
+  <h3>Транзакции ActionService</h3>
+  {% if detail.actions %}
+  <table>
+    <thead>
+      <tr>
+        <th>action_id</th>
+        <th>option_id</th>
+        <th>status</th>
+        <th>price_rub</th>
+        <th>summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for act in detail.actions %}
+      <tr>
+        <td><code>{{ act.action_id }}</code></td>
+        <td><code>{{ act.option_id }}</code></td>
+        <td><span class="badge badge-info">{{ act.status }}</span></td>
+        <td>{{ act.expected_price_rub }}</td>
+        <td>{{ act.result_summary or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="muted">Транзакций нет.</div>
+  {% endif %}
+
+  <h3>Последний Grounding Trace</h3>
+  {% if detail.last_grounding %}
+  <p><span class="badge {% if detail.last_grounding.status == 'GROUNDED' %}badge-ok{% else %}badge-warn{% endif %}">{{ detail.last_grounding.status }}</span></p>
+  <pre>{{ detail.last_grounding | tojson(indent=2) }}</pre>
+  {% else %}
+  <div class="muted">Grounding trace отсутствует.</div>
+  {% endif %}
+</div>

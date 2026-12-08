@@ -1,0 +1,5 @@
+{% for t in tickets %}
+  {% include "admin/_handoff_row.html" %}
+{% else %}
+<tr><td colspan="5" class="muted">Эскалаций пока нет.</td></tr>
+{% endfor %}

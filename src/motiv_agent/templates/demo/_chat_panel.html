@@ -1,0 +1,68 @@
+<div id="demo-chat-panel">
+  {% if error %}
+  <div class="alert err">{{ error }}</div>
+  {% endif %}
+
+  <div class="meta-bar">
+    <span><strong>thread_id:</strong> <code>{{ thread_id }}</code></span>
+    <span><strong>dialog_phase:</strong> <span class="badge">{{ dialog_phase }}</span></span>
+    {% if pending_question %}
+    <span><strong>pending_question:</strong> <code>{{ pending_question }}</code></span>
+    {% endif %}
+    {% if pending_action_status %}
+    <span><strong>pending_action_status:</strong> <span class="badge ok">{{ pending_action_status }}</span></span>
+    {% endif %}
+    {% if reconciliation_status %}
+    <span><strong>reconciliation_status:</strong> <span class="badge info">{{ reconciliation_status }}</span></span>
+    {% endif %}
+    {% if ticket_id %}
+    <span><strong>Тикет:</strong> <span class="badge warn">{{ ticket_id }}</span></span>
+    {% endif %}
+    <a class="admin-link" href="/admin/dialogs/{{ thread_id }}" target="_blank">Открыть в админке (/admin/dialogs/{{ thread_id }})</a>
+  </div>
+
+  <div class="messages" id="chat-messages">
+    {% if messages %}
+      {% for msg in messages %}
+      <div class="msg {{ msg.role }}">
+        <div class="msg-role">{{ "Абонент" if msg.role == "user" else "Мотив AI" }}</div>
+        <div class="msg-body">{{ msg.content }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">Начните диалог: задайте вопрос по тарифу, роумингу, диагностике связи или прикрепите чек / скриншот.</div>
+    {% endif %}
+  </div>
+
+  <form class="composer"
+        action="/demo/send"
+        method="post"
+        enctype="multipart/form-data"
+        hx-post="/demo/send"
+        hx-target="#demo-chat-panel"
+        hx-swap="outerHTML"
+        hx-encoding="multipart/form-data">
+    <input type="hidden" name="thread_id" value="{{ thread_id }}" />
+    <input type="hidden" name="msisdn" id="form-msisdn" value="{{ selected_msisdn }}" />
+
+    <div class="row">
+      <textarea name="message" rows="2" placeholder="Введите сообщение абонента (например: «Не работает интернет» или «Сколько стоит тариф Свой в Свердловской области?»)..."></textarea>
+    </div>
+
+    {% if pending_question == "enter_otp" %}
+    <div class="otp-box">
+      <label for="otp_code"><strong>Out-of-band SMS-код подтверждения (otp_code):</strong></label>
+      <input type="text" id="otp_code" name="otp_code" placeholder="Например, 4829" autocomplete="one-time-code" />
+      <span class="hint">Код передаётся отдельным каналом и не сохраняется в SQLite чекпоинтах.</span>
+    </div>
+    {% endif %}
+
+    <div class="actions-row">
+      <label class="file-label">
+        Вложение (.png, .jpg, .pdf, .txt, .csv, .docx):
+        <input type="file" name="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.csv,.docx,.xlsx,.json" />
+      </label>
+      <button type="submit">Отправить</button>
+    </div>
+  </form>
+</div>

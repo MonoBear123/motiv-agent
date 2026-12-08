@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}Диалог {{ detail.thread_id }} — Мотив AI Ops{% endblock %}
+{% block content %}
+<div style="margin-bottom: 12px;">
+  <a href="/admin/dialogs" class="btn secondary">← К списку диалогов</a>
+</div>
+{% include "admin/_dialog_detail_card.html" %}
+{% endblock %}

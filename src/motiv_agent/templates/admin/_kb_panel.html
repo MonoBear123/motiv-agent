@@ -1,0 +1,90 @@
+{% if flash %}
+<div class="alert alert-ok">{{ flash }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="row-actions" style="justify-content: space-between; margin-bottom: 12px;">
+    <div class="row-actions">
+      <form hx-post="/admin/kb/sync" hx-target="#kb-panel" hx-swap="innerHTML" style="margin:0;">
+        <input type="hidden" name="mode" value="incremental" />
+        <button type="submit">Инкрементальный синк (SHA-256)</button>
+      </form>
+      <form hx-post="/admin/kb/sync" hx-target="#kb-panel" hx-swap="innerHTML" style="margin:0;">
+        <input type="hidden" name="mode" value="full_rebuild_alias" />
+        <button type="submit" class="secondary">Пересобрать в новую коллекцию</button>
+      </form>
+    </div>
+    <form hx-post="/admin/kb/aliases/switch" hx-target="#kb-panel" hx-swap="innerHTML" class="row-actions" style="margin:0;">
+      <span class="muted">Алиас <code>{{ aliases.alias_name }}</code> → <strong>{{ aliases.active_collection or '—' }}</strong></span>
+      <select name="target_collection">
+        {% for col in aliases.available_collections %}
+        <option value="{{ col }}" {% if col == aliases.active_collection %}selected{% endif %}>{{ col }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="reason" value="Операционное переключение из UI" style="width:200px;" required />
+      <button type="submit" class="secondary">Переключить алиас</button>
+    </form>
+  </div>
+
+  <form class="filter-bar" hx-get="/admin/kb" hx-target="#kb-panel" hx-swap="innerHTML" hx-select="#kb-panel > *">
+    <div class="field"><label>Категория</label><input name="category" value="{{ filters.category or '' }}" /></div>
+    <div class="field"><label>Регион</label><input name="region" value="{{ filters.region or '' }}" /></div>
+    <div class="field"><label>Тариф</label><input name="tariff" value="{{ filters.tariff or '' }}" /></div>
+    <div class="field">
+      <label>needs_review</label>
+      <select name="needs_review">
+        <option value="">Все</option>
+        <option value="true" {% if filters.needs_review == 'true' %}selected{% endif %}>Требует проверки</option>
+        <option value="false" {% if filters.needs_review == 'false' %}selected{% endif %}>Проверено</option>
+      </select>
+    </div>
+    <button type="submit" class="secondary">Фильтр</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID / Категория</th>
+        <th>Заголовок и текст</th>
+        <th>Метаданные и даты</th>
+        <th>Вопросы</th>
+        <th>Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ch in chunks %}
+      <tr>
+        <td>
+          <code>{{ ch.parent_chunk_id }}</code><br />
+          <span class="badge badge-info">{{ ch.category }}</span>
+        </td>
+        <td>
+          <strong>{{ ch.title }}</strong>
+          <div class="muted">{{ ch.text[:140] }}{% if ch.text|length > 140 %}…{% endif %}</div>
+        </td>
+        <td>
+          <div>с {{ ch.effective_from.isoformat() }}{% if ch.valid_until %} по {{ ch.valid_until.isoformat() }}{% endif %}</div>
+          <div class="muted">
+            {% if ch.region %}Регион: {{ ch.region }} {% endif %}
+            {% if ch.tariff %}Тариф: {{ ch.tariff }}{% endif %}
+          </div>
+        </td>
+        <td>{{ ch.synthetic_questions|length }} шт.</td>
+        <td>
+          {% if ch.is_active %}
+          <span class="badge badge-ok">Активен</span>
+          {% else %}
+          <span class="badge badge-err">Архив</span>
+          {% endif %}
+          {% if ch.needs_review %}
+          <span class="badge badge-warn">needs_review</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

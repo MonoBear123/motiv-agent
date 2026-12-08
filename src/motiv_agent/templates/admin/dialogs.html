@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Диалоги — Мотив AI Ops{% endblock %}
+{% block content %}
+<h1>Инспектор диалогов (Read-Only, PII защищены)</h1>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Thread ID</th>
+        <th>Абонент</th>
+        <th>Фаза / Intent</th>
+        <th>Grounding</th>
+        <th>Транзакция</th>
+        <th>Обновлён</th>
+        <th>Детали</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in dialogs %}
+      <tr>
+        <td><code>{{ d.thread_id }}</code></td>
+        <td><code>{{ d.masked_msisdn or '—' }}</code></td>
+        <td>
+          <span class="badge badge-info">{{ d.dialog_phase or '—' }}</span>
+          {% if d.last_intent %}<div class="muted">{{ d.last_intent }}</div>{% endif %}
+        </td>
+        <td>
+          {% if d.grounding_status %}
+          <span class="badge {% if d.grounding_status == 'GROUNDED' %}badge-ok{% else %}badge-warn{% endif %}">{{ d.grounding_status }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          {% if d.active_action_status %}
+          <span class="badge badge-info">{{ d.active_action_status }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td class="muted">{{ d.updated_at.strftime('%Y-%m-%d %H:%M') if d.updated_at else '—' }}</td>
+        <td class="row-actions">
+          <a class="btn secondary" href="/admin/dialogs/{{ d.thread_id }}">Открыть</a>
+          <button type="button" class="secondary" hx-get="/admin/dialogs/{{ d.thread_id }}/panel" hx-target="#dialog-preview" hx-swap="innerHTML">Превью</button>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">Сохранённых диалогов пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div id="dialog-preview"></div>
+{% endblock %}

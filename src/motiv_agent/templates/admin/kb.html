@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+{% block title %}База знаний — Мотив AI Ops{% endblock %}
+{% block content %}
+<h1>База знаний (Parent-Document + Qdrant)</h1>
+
+<div id="kb-panel">
+  {% include "admin/_kb_panel.html" %}
+</div>
+
+<div class="card">
+  <h2>Создать / обновить чанк БЗ</h2>
+  <form hx-put="/admin/kb/chunks" hx-target="#kb-panel" hx-swap="innerHTML">
+    <div class="filter-bar">
+      <div class="field"><label>parent_chunk_id</label><input id="kb-form-id" name="parent_chunk_id" required /></div>
+      <div class="field"><label>title</label><input id="kb-form-title" name="title" required style="min-width:240px;" /></div>
+      <div class="field"><label>category</label><input id="kb-form-category" name="category" value="faq" required /></div>
+      <div class="field"><label>tariff</label><input id="kb-form-tariff" name="tariff" /></div>
+      <div class="field"><label>region</label><input id="kb-form-region" name="region" /></div>
+      <div class="field"><label>effective_from</label><input id="kb-form-eff" name="effective_from" type="date" value="2026-01-01" required /></div>
+      <div class="field"><label>valid_until</label><input id="kb-form-until" name="valid_until" type="date" /></div>
+      <div class="field">
+        <label>is_active</label>
+        <select id="kb-form-active" name="is_active">
+          <option value="true" selected>Да</option>
+          <option value="false">Нет</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>sync_now</label>
+        <select name="sync_now">
+          <option value="true" selected>Да</option>
+          <option value="false">Нет</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <label>text (минимум 10 символов)</label>
+      <textarea id="kb-form-text" name="text" rows="3" required></textarea>
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <label>synthetic_questions (по одному на строку)</label>
+      <textarea id="kb-form-questions" name="synthetic_questions" rows="3"></textarea>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>footnotes (через |)</label>
+      <input id="kb-form-footnotes" name="footnotes" />
+    </div>
+    <button type="submit">Сохранить чанк</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Мотив AI — Демо чат абонента</title>
+  <script src="/demo/static/htmx.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --border: #dce2ee;
+      --text: #1c2434;
+      --muted: #606d85;
+      --primary: #f26522;
+      --primary-dark: #d45214;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      background: #141b29;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 16px; }
+    .brand span { color: var(--primary); }
+    main { max-width: 960px; margin: 20px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    select, input, textarea {
+      font: inherit;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { width: 100%; resize: vertical; }
+    button, .btn {
+      font: inherit;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button:hover, .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: #eef2f8; color: var(--text); border-color: var(--border); }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .badge.ok { background: #e7f6ed; color: #146c3c; }
+    .badge.info { background: #eaf1ff; color: #1d4ed8; }
+    .badge.warn { background: #fff5e5; color: #9c5700; }
+    .admin-link { margin-left: auto; color: #1d4ed8; font-weight: 500; text-decoration: none; }
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #f9fbff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .msg { padding: 10px 12px; border-radius: 8px; max-width: 85%; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #eaf1ff; border: 1px solid #c7d9ff; }
+    .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+    .msg-role { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .empty { color: var(--muted); text-align: center; padding: 24px 8px; }
+    .otp-box {
+      background: #fff5e5;
+      border: 1px solid #f5c26b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .hint { color: var(--muted); font-size: 12px; }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .alert.err {
+      background: #fdecec;
+      color: #9f1d1d;
+      border: 1px solid #f5c2c2;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>МОТИВ</span> AI — Демо чат абонента</div>
+    <div style="font-size:13px; color:#cbd5e1;">Хак-стенд поддержки абонентов</div>
+  </header>
+  <main>
+    <div class="card toolbar">
+      <form action="/demo" method="get" class="toolbar-group">
+        <label for="msisdn-select"><strong>Абонент:</strong></label>
+        <select id="msisdn-select" name="msisdn" onchange="document.getElementById('form-msisdn').value=this.value;">
+          {% for val, label in subscribers %}
+          <option value="{{ val }}" {% if val == selected_msisdn %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <input type="hidden" name="new" value="true" />
+        <button type="submit" class="btn secondary">Новый диалог</button>
+      </form>
+      <div class="hint">OTP в демо-биллинге по умолчанию: <code>4829</code></div>
+    </div>
+
+    <div class="card">
+      {% include "demo/_chat_panel.html" %}
+    </div>
+  </main>
+</body>
+</html>

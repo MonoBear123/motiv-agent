@@ -1,0 +1,86 @@
+{% extends "admin/base.html" %}
+{% block title %}Справочник — Мотив AI Ops{% endblock %}
+{% block content %}
+<h1>Справочник тарифов, опций, роуминга и USSD (Zero-RAG)</h1>
+
+<div class="card">
+  <form class="filter-bar" hx-get="/admin/catalog/rows" hx-target="#catalog-tbody" hx-swap="innerHTML">
+    <div class="field">
+      <label>Тип</label>
+      <select name="entity_type">
+        <option value="">Все</option>
+        <option value="tariff">tariff</option>
+        <option value="option">option</option>
+        <option value="roaming">roaming</option>
+        <option value="ussd">ussd</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Регион</label>
+      <input type="text" name="region" placeholder="Свердловская область" />
+    </div>
+    <div class="field">
+      <label>Активность</label>
+      <select name="is_active">
+        <option value="">Все</option>
+        <option value="true">Активные</option>
+        <option value="false">Архивные</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Поиск</label>
+      <input type="text" name="q" placeholder="Свой, Турция, *100#" />
+    </div>
+    <button type="submit">Фильтр</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID / Тип</th>
+        <th>Название / Регион</th>
+        <th>Цена / Период / USSD</th>
+        <th>Дата / Статус / Сноски</th>
+        <th>Сохранить</th>
+      </tr>
+    </thead>
+    <tbody id="catalog-tbody">
+      {% include "admin/_catalog_rows.html" %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Добавить запись каталога</h2>
+  <form hx-post="/admin/catalog" hx-target="#catalog-tbody" hx-swap="innerHTML">
+    <div class="filter-bar">
+      <div class="field"><label>record_id</label><input name="record_id" required /></div>
+      <div class="field">
+        <label>entity_type</label>
+        <select name="entity_type">
+          <option value="tariff">tariff</option>
+          <option value="option">option</option>
+          <option value="roaming">roaming</option>
+          <option value="ussd">ussd</option>
+        </select>
+      </div>
+      <div class="field"><label>name</label><input name="name" required /></div>
+      <div class="field"><label>region</label><input name="region" /></div>
+      <div class="field"><label>roaming_country</label><input name="roaming_country" /></div>
+      <div class="field"><label>price_rub</label><input name="price_rub" type="number" step="0.01" /></div>
+      <div class="field"><label>billing_period</label><input name="billing_period" /></div>
+      <div class="field"><label>ussd_code</label><input name="ussd_code" /></div>
+      <div class="field"><label>effective_date</label><input name="effective_date" type="date" value="2026-01-01" required /></div>
+      <div class="field"><label>footnotes (через |)</label><input name="footnotes" /></div>
+      <div class="field">
+        <label>is_active</label>
+        <select name="is_active">
+          <option value="true" selected>Да</option>
+          <option value="false">Нет</option>
+        </select>
+      </div>
+      <button type="submit">Создать</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
